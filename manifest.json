@@ -1,0 +1,30 @@
+{
+ "name": "Mister 94-95",
+ "short_name": "Mister 94-95",
+ "lang": "it",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#fbd3c8",
+ "theme_color": "#1d2b7a",
+ "icons": [
+  {
+   "src": "icona-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icona.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icona.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

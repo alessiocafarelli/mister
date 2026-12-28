@@ -4336,7 +4336,7 @@ function startSet(){const s=G.sp,b=G.b,p=P(s.taker);G.st='set';G.stT=0;b.x=s.x;b
  const q=setTarget(p);if(s.k!=='inizio'){p.x=q[0];p.y=q[1];if(s.k==='rigore')for(const o of G.ps)if(o!==p&&vivo(o)){const r=setTarget(o);o.x=r[0];o.y=r[1]}}
  let ax=GX-s.x,ay=goalY(s.t)-s.y;if(s.k==='rimessa'){ax=GX-s.x;ay=atk(s.t)*12}if(s.k==='angolo')ay=-atk(s.t)*9;if(s.k==='inizio'){ax=7;ay=-atk(s.t)*1.2}
  const d=hyp(ax,ay)||1;p.dx=ax/d;p.dy=ay/d;p.vx=p.vy=0;G.owner=p.i;G.recv=-1;if(s.t===G.human)G.ctrl=p.i;In.pressed=In.released=false;In.t=0;In.arm=false}
-function release(p,vx,vy,vz,cool=.35){const b=G.b;G.owner=-1;b.vx=vx;b.vy=vy;b.vz=vz;b.sp=0;b.pk=0;if(b.z<.05&&vz>0)b.z=.05;p.cool=cool;p.hold=0;G.last=p.t;G.lastP=p.i;G.ks=null;
+function release(p,vx,vy,vz,cool=.35){const b=G.b;G.owner=-1;b.vx=vx;b.vy=vy;b.vz=vz;b.sp=0;b.pk=0;b.z0=b.z;if(b.z<.05&&vz>0)b.z=.05;p.cool=cool;p.hold=0;G.last=p.t;G.lastP=p.i;G.ks=null;
  if(G.st==='set'){G.st='play';G.muroT=0;if(G.sp.muro){G.muroT=1.4;for(const m of G.sp.muro)P(m[0]).jump=.42}b.x+=vx*.02;b.y+=vy*.02;if(G.sp.k==='rimessa'){b.x=cl(b.x,.2,W-.2)}}{const v=hyp(vx,vy);FOLLA.calcio?suonaF('calcio',cl(.05+v*.006,.08,.26)):sKick(v)}}
 function passTo(p,m,loft=false){const b=G.b,lead=.35,er=p.n?hyp(m.x-p.x,m.y-p.y)*cl(.035-.05*Q(p,2),0,.09):0;let tx=m.x+m.vx*lead+rnd(-er,er),ty=m.y+m.vy*lead+rnd(-er,er),dx=tx-b.x,dy=ty-b.y,d=hyp(dx,dy)||1;
  if(loft||G.b.z>1.5){const T=cl(d/20,.5,2.4),k=d/T*(1+.17*T);release(p,dx/d*k,dy/d*k,6*T-(b.z>1.5?1.6/T:0));G.recvT=T+1}
@@ -4452,7 +4452,7 @@ function step(){
    else if(!has&&G.owner<0){const z=fall(.25);go(p,z[0],z[1],8.6)}
    p.spd=has?7.9:8.8;
    if(has){if(In.pressed||In.b&&!In.arm){if(!In.pressed)In.t=0;In.arm=true}if(In.arm&&(In.released||In.t>.8)){In.arm=false;const t=In.t;In.t=0;In.b=false;humanKick(p,t,In.x,In.y)}}
-   else if(In.pressed&&G.owner<0&&(b.z>1||fall(0)[2]>0)){In.arm=false;if(!(p.jump>0)){p.jump=.42;p.salto=.5}}
+   else if(In.pressed&&G.owner<0&&(b.z>1||fall(0)[2]>0)){In.arm=false;if(!(p.jump>0||p.atterra>.6)){p.jump=.42;p.salto=.5}}
    else if(In.pressed&&!(G.last===h&&G.owner>=0)){In.arm=false;const bd=hyp(b.x-p.x,b.y-p.y);
      if(G.owner>=0&&P(G.owner).t!==h||bd<5&&b.z<1&&G.recv!==p.i)slide(p,p.ax||p.dx,p.ay||p.dy)}
   }
@@ -4465,7 +4465,7 @@ function step(){
   else{const q=home(p);go(p,q[0],q[1],7.6)}
   if(G.owner===p.i&&!isC)p.spd=7.2+.5*skill(p.t);
   const kk=G.st==='dead'||isC?.32*cm().acc:.2*cm().acc;const sq=cm().vel*p.spd*(p.n&&G.st==='play'?(1+.1*Q(p,0))*(.88+.12*Math.min(1,p.k/75)):1);p.vx+=(p.ax*sq-p.vx)*kk;p.vy+=(p.ay*sq-p.vy)*kk;
-  if(p.jump>0)p.jump-=DT;if(p.salto>0)p.salto-=DT;p.x=cl(p.x+p.vx*DT,-3,W+3);p.y=cl(p.y+p.vy*DT,-2,H+2);
+  if(p.jump>0){p.jump-=DT;if(p.jump<=0)p.atterra=1}else if(p.atterra>0)p.atterra-=DT;if(p.salto>0)p.salto-=DT;p.x=cl(p.x+p.vx*DT,-3,W+3);p.y=cl(p.y+p.vy*DT,-2,H+2);
   const v=hyp(p.vx,p.vy);if(v>.6&&p.dive<=0){p.dx=p.vx/v;p.dy=p.vy/v;p.run+=v*DT}
   if(!p.n&&v<1&&G.owner!==p.i){const d=hyp(b.x-p.x,b.y-p.y)||1;p.dx=(b.x-p.x)/d;p.dy=(b.y-p.y)/d}
  }
@@ -4497,7 +4497,7 @@ function ball(){
   if(v>5){const ux=b.vx/v,uy=b.vy/v;b.sp=lat*30;b.vx+=-uy*lat*30*DT;b.vy+=ux*lat*30*DT;if(back>.2&&b.z>0)b.vz+=back*12*DT}if(k.t<=0)G.ks=null}
  const oy=b.y,ox=b.x,oz=b.z;b.x+=b.vx*DT;b.y+=b.vy*DT;b.z+=b.vz*DT;
  if(b.z>(b.pk||0))b.pk=b.z;
- if(b.z>0){b.vz-=12*DT;const f=1-.35*DT;b.vx*=f;b.vy*=f}else{b.z=0;b.pk=0;if(b.vz<-2){b.vz*=-cm().rim;b.vx*=.82;b.vy*=.82}else b.vz=0;const f=1-cm().attr*DT;b.vx*=f;b.vy*=f}
+ if(b.z>0){b.vz-=12*DT;const f=1-.35*DT;b.vx*=f;b.vy*=f}else{b.z=0;b.pk=b.z0=0;if(b.vz<-2){b.vz*=-cm().rim;b.vx*=.82;b.vy*=.82}else b.vz=0;const f=1-cm().attr*DT;b.vx*=f;b.vy*=f}
  if(G.st==='goal'){const gy=G.b.y<H/2?0:H,s=gy?1:-1;if((b.y-gy)*s>1.9){b.y=gy+s*1.9;b.vy*=-.1;b.vx*=.3}if((b.y-gy)*s>0)b.x=cl(b.x,GX-GW+.2,GX+GW-.2);return}
  if(G.st!=='play')return;
  // porta, pali, uscita
@@ -4507,9 +4507,9 @@ function ball(){
  if(b.x<0||b.x>W||b.y<0||b.y>H){out();return}
  // controllo palla
  const v=hyp(b.vx,b.vy);let r=null,bd=9;
- if(b.z>1.5&&b.z<2.9&&b.vz<0&&(b.pk||0)>2.2&&v<27){ // duello aereo
+ if(b.z>1.5&&b.z<2.9&&b.vz<0&&(b.pk||0)>2.2&&(b.pk-(b.z0||0)>.7)&&v<27){ // duello aereo: solo se la palla è salita davvero dopo l'ultimo tocco
   const gk=G.ps.some(p=>!p.n&&p.down<=0&&p.cool<=0&&inBox(p.x,p.y,own(p.t))&&hyp(p.x-b.x,p.y-b.y)<1.4);let w=null,ws=-9;
-  if(!gk)for(const p of G.ps)if(p.n&&p.down<=0&&p.slide<=0&&p.cool<=0){const d=hyp(p.x-b.x,p.y-b.y);if(d<(p.salto>0?2.5:p.i===G.ctrl&&p.t===G.human?2.1:1.7)){p.jump=.42;const s=Q(p,4)+rnd(1.3)-d*.35+(p.i===G.ctrl&&p.t===G.human?(p.salto>0||In.b?.55:.15):0);if(s>ws){ws=s;w=p}}}
+  if(!gk)for(const p of G.ps)if(p.n&&p.down<=0&&p.slide<=0&&p.cool<=0&&!(p.atterra>0)){const d=hyp(p.x-b.x,p.y-b.y);if(d<(p.salto>0?2.5:p.i===G.ctrl&&p.t===G.human?2.1:1.7)){p.jump=.42;const s=Q(p,4)+rnd(1.3)-d*.35+(p.i===G.ctrl&&p.t===G.human?(p.salto>0||In.b?.55:.15):0);if(s>ws){ws=s;w=p}}}
   if(w){for(const p of G.ps)if(p!==w&&p.jump>.4)p.cool=.35;header(w);return}}
  for(const p of G.ps){if(p.cool>0||p.down>0||p.slide>0)continue;const d=hyp(p.x-b.x,p.y-b.y),gk=!p.n&&inBox(b.x,b.y,own(p.t));
   if(d<(gk?(p.dive>0?1.2:1):G.muroT>0&&inMuro(p)?.6:.95)&&b.z<(gk?2.6:2.3)&&d<bd){bd=d;r=p}}
@@ -4810,9 +4810,9 @@ const salvaOc=()=>{try{localStorage.setItem('mister-campo',JSON.stringify(oc))}c
 // Scelta delle maglie: si parte dai colori dei club, vale per questa partita e resta finché non la cambi
 const kitDi=(a,b)=>{const x=[oc.km||'',oc.ka||''];return a===S.c?x:[x[1],x[0]]};
 let altri={};
-function maglieV(a,b){const kit=kitDi(a,b),D=divise({h:{c:a},a:{c:b},kit}),io=a===S.c?0:1,bt=(k,v,h,t)=>`<button data-a="kit" data-k="${k}" data-i="${v}" aria-pressed="${(oc[k]||'')===v}"${t?` aria-label="${t}" title="${t}"`:''}>${h}</button>`,riga=(t,k,i)=>{const d=D[i],c=i?b:a,C=CX(c),U=c<EST0?ufficiali(c):null;
-  return`<div class="kit"><div>${maglia({c:[d.s,d.s2],k:d.k},58)}<span><b>${t}</b><small>${nome(c)}${U?`, maglie ${annata(0,U.a)}`:': solo la maglia del club, le altre non sono verificate'}</small></span></div>
-  <div class="uff" role="group" aria-label="Maglia ${nome(c)}">${bt(k,'',(U&&U.ora?'':maglia({c:C.c,k:C.k||'p'},44))+`<span>${U&&U.ora?'Scelta dal gioco':'Club'}</span>`)}${U?U.l.map((x,j)=>bt(k,'m'+j,maglia({c:[x[1],x[2]],k:x[3]},44)+`<span>${x[0]}</span>`)).join(''):''}</div>
+function maglieV(a,b){const kit=kitDi(a,b),D=divise({h:{c:a},a:{c:b},kit}),io=a===S.c?0:1,bt=(k,v,h,t)=>`<button data-a="kit" data-k="${k}" data-i="${v}" aria-pressed="${(oc[k]||'')===v}"${t?` aria-label="${t}" title="${t}"`:''}>${h}</button>`,riga=(t,k,i)=>{const d=D[i],c=i?b:a,C=CX(c),U=ufficiali(c);
+  return`<div class="kit"><div>${maglia({c:[d.s,d.s2],k:d.k},58)}<span><b>${t}</b><small>${nome(c)}${U.stima?'. Seconda e terza: stima':`, maglie ${annata(0,U.a)}`}</small></span></div>
+  <div class="uff" role="group" aria-label="Maglia ${nome(c)}">${bt(k,'',(U.ora?'':maglia({c:C.c,k:C.k||'p'},44))+`<span>${U.ora?'Scelta dal gioco':'Club'}</span>`)}${U.l.map((x,j)=>bt(k,'m'+j,maglia({c:[x[1],x[2]],k:x[3]},44)+`<span>${x[0]}${U.stima&&j?'<small>stima</small>':''}</span>`)).join('')}</div>
   <details data-d="${k}"${altri[k]||(oc[k]||'')[0]==='#'?' open':''}><summary>Altri colori</summary><div class="tin">${COLORI.map(([h,n])=>bt(k,h,`<i style="background:${h}"></i>`,n)).join('')}</div></details></div>`};
  return`<h3>Maglie</h3>${riga('La tua','km',io)}${riga('Avversari','ka',1-io)}${simili(D[0].s,D[1].s)?'<p class="fatto" role="status">Maglie troppo simili: cambiane una.</p>':'<p class="note">Se le due maglie si somigliano, il gioco cambia quella che non hai scelto.</p>'}`}
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.d;if(k)altri[k]=e.target.open},true);
@@ -4836,11 +4836,15 @@ const dista=(a,b)=>{const f=h=>{h=h.length<5?h.replace(/[0-9a-f]/gi,'$&$&'):h;co
 // Divise: colore scelto prima della partita (m.kit: [casa, fuori]) o quello del club. Se si somigliano cambia chi non ha scelto, di norma l'ospite
 const COLORI=[['#ffffff','Bianca'],['#1c1c22','Nera'],['#d8142c','Rossa'],['#f07f1e','Arancione'],['#ffd91f','Gialla'],['#2f9be0','Azzurra'],['#1c3fb0','Blu'],['#7a2fb0','Viola'],['#ff7ab8','Rosa']],simili=(a,b)=>dista(a,b)<120;
 // Maglie ufficiali del club nella stagione in corso, o in quella più vicina di cui abbiamo i dati
-function ufficiali(c){const n=nome(c),y=annoOra(),a=Object.keys(MAGLIE).filter(k=>MAGLIE[k][n]).sort((p,q)=>Math.abs(p-y)-Math.abs(q-y))[0];return a?{a:+a,l:MAGLIE[a][n],ora:+a===y}:null}
+function ufficiali(c){const n=nome(c),y=annoOra(),a=c<EST0&&Object.keys(MAGLIE).filter(k=>MAGLIE[k][n]).sort((p,q)=>Math.abs(p-y)-Math.abs(q-y))[0];return a?{a:+a,l:MAGLIE[a][n],ora:+a===y}:stimate(c)}
+// Senza dati: casa nei colori del club, seconda e terza inventate da una regola fissa e dichiarate come stima
+function stimate(c){const{c:[a,b],k}=CX(c),W='#ffffff',N='#1c1c22',chiara=dista(a,W)<110,sec=chiara?(dista(b,W)>150?b:N):W,det=chiara?W:a;
+ const ter=['#ffd91f',N,'#f07f1e','#2f9be0','#d8142c','#7a2fb0'].map(h=>[h,Math.min(dista(h,a),dista(h,b),dista(h,sec))]).sort((x,y)=>y[1]-x[1])[0][0];
+ return{stima:1,ora:true,l:[['Casa',a,b,k||'p'],['Seconda',sec,det,'p'],['Terza',ter,lum(ter)>150?N:W,'p']]}}
 const daUff=x=>({s:x[1],s2:x[2],k:x[3],sh:x[4]});
-function vesti(c,v){const U=c<EST0?ufficiali(c):null,C=CX(c),m=/^m(\d)$/.exec(v||'');if(m&&U&&U.l[m[1]])return{...daUff(U.l[m[1]]),scelta:1};if(v&&v[0]==='#')return{s:v,s2:lum(v)>150?'#1c1c22':'#ffffff',k:'p',scelta:1};return U&&U.ora?daUff(U.l[0]):{s:C.c[0],s2:C.c[1],k:C.k||'p'}}
+function vesti(c,v){const U=ufficiali(c),C=CX(c),m=/^m(\d)$/.exec(v||'');if(m&&U&&U.l[m[1]])return{...daUff(U.l[m[1]]),scelta:1};if(v&&v[0]==='#')return{s:v,s2:lum(v)>150?'#1c1c22':'#ffffff',k:'p',scelta:1};return U&&U.ora?daUff(U.l[0]):{s:C.c[0],s2:C.c[1],k:C.k||'p'}}
 function divise(m){const kit=m.kit||[],K=[m.h.c,m.a.c],o=K.map((c,i)=>vesti(c,kit[i]));
- if(simili(o[0].s,o[1].s)&&!(o[0].scelta&&o[1].scelta)){const w=o[1].scelta?0:1,x=o[1-w],c=CX(K[w]),ok=z=>dista(z,x.s)>=150&&(dista(z,x.s2)>=110||'smh'.indexOf(x.k)<0),U=K[w]<EST0?ufficiali(K[w]):null,al=U&&U.ora&&U.l.find(z=>ok(z[1]));if(al)o[w]=daUff(al);else{const alt=[c.c[1],'#ffffff','#ffd91f','#1c1c22','#d8142c'].find(ok)||'#ffffff';o[w]={s:alt,s2:dista(alt,c.c[0])>90?c.c[0]:'#1c1c22',k:'p'}}}
+ if(simili(o[0].s,o[1].s)&&!(o[0].scelta&&o[1].scelta)){const w=o[1].scelta?0:1,x=o[1-w],c=CX(K[w]),ok=z=>dista(z,x.s)>=150&&(dista(z,x.s2)>=110||'smh'.indexOf(x.k)<0),U=ufficiali(K[w]),al=U&&U.ora&&U.l.find(z=>ok(z[1]));if(al)o[w]=daUff(al);else{const alt=[c.c[1],'#ffffff','#ffd91f','#1c1c22','#d8142c'].find(ok)||'#ffffff';o[w]={s:alt,s2:dista(alt,c.c[0])>90?c.c[0]:'#1c1c22',k:'p'}}}
  const gk=['#ffd21f','#ff8ad1','#9aa3ad','#f07f1e','#3fd0c0'],presi=[];
  return o.map(x=>{x.sh=x.sh||(dista(x.s,'#ffffff')<90?'#1c1c22':'#ffffff');x.ink=ink(x.s);const g=gk.filter(c=>!presi.includes(c)).sort((a,b)=>Math.min(...o.map(y=>dista(b,y.s)))-Math.min(...o.map(y=>dista(a,y.s))))[0];presi.push(g);x.gk=g;return x})}
 function squadreArc(m){const D=divise(m);return m.t.map((t,k)=>{const sl=slots(t.f),e=t.est,ids=t.xi;

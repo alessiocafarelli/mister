@@ -1,8 +1,8 @@
 // Service worker della versione offline: tutto in memoria alla prima apertura, poi si gioca senza rete.
 // La versione è scritta da build.js. Si cancellano solo le memorie di questo gioco: lo stesso sito può ospitare altre app.
 // D = file pesanti (rose, audio, 3D) con la loro impronta: si riscaricano solo se cambiano.
-const VERSIONE='1.6';
-const V='mister-0a4ff67b21',F=['./','index.html','manifest.json','icona.png','icona-180.png'],D='mister-dati',PES={"rose.js":"dbfda32fa2","audio.js":"9f24796d1e","tre.js":"9274bbcec8"};
+const VERSIONE='1.7';
+const V='mister-4101fb0a1c',F=['./','index.html','manifest.json','icona.png','icona-180.png'],D='mister-dati',PES={"rose.js":"dbfda32fa2","audio.js":"9f24796d1e","tre.js":"9274bbcec8"};
 const chiave=n=>new URL(n+'?v='+PES[n],self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(V);await c.addAll(F.map(f=>new Request(f,{cache:'reload'})));
  const d=await caches.open(D);for(const n in PES)if(!await d.match(chiave(n))){const r=await fetch(chiave(n),{cache:'reload'});if(!r.ok)throw Error(n);await d.put(chiave(n),r)}await self.skipWaiting()})()));
